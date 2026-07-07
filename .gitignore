@@ -1,0 +1,36 @@
+﻿# Secrets & credentials
+.env
+*.env
+*.pem
+*.key
+credentials*
+secrets*
+*password*
+*token*
+*api_key*
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+__pycache__/
+*.pyc
+
+# Large / capture files
+*.pcap
+*.pcapng
+*.cap
+*.zip
+*.tar.gz
+*.log
+*.db
+*.sqlite
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
