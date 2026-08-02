@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login Portal</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a20;
+    --line: #262b33;
+    --text: #e4e7eb;
+    --muted: #7d8792;
+    --accent: #4fd1c5;
+    --danger: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: var(--text);
+  }
+  .card {
+    width: 360px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 32px;
+  }
+  .brand {
+    font-size: 13px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+  h1 { font-size: 20px; margin: 0 0 24px 0; }
+  label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    background: #0f1115;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  input:focus { outline: none; border-color: var(--accent); }
+  button {
+    width: 100%;
+    padding: 11px;
+    background: var(--accent);
+    color: #0f1115;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button:hover { opacity: 0.9; }
+  .msg { font-size: 13px; margin-top: 14px; padding: 10px; border-radius: 6px; display: none; }
+  .msg.error { background: rgba(255,107,107,0.12); color: var(--danger); display: block; }
+  .msg.info { background: rgba(79,209,197,0.12); color: var(--accent); display: block; }
+  .hint { font-size: 11px; color: var(--muted); margin-top: 18px; line-height: 1.5; }
+  .otp-input { letter-spacing: 6px; font-size: 18px; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="brand">Login Portal</div>
+  <h1 id="title">Sign in</h1>
+
+  <div id="step-password">
+    <label for="username">Username</label>
+    <input id="username" placeholder="username" autocomplete="off">
+    <label for="password">Password</label>
+    <input id="password" type="password" placeholder="enter password" autocomplete="off">
+    <button onclick="doLogin()">Continue</button>
+  </div>
+
+  <div id="step-otp" style="display:none;">
+    <label for="otp">Enter the 6-digit code</label>
+    <input id="otp" class="otp-input" maxlength="6" placeholder="000000" autocomplete="off">
+    <button onclick="doVerify()">Verify</button>
+    <div class="hint" id="otp-hint"></div>
+  </div>
+
+  <div id="step-done" style="display:none;">
+    <div class="msg info">You are logged in. Session token issued.</div>
+  </div>
+
+  <div id="msg" class="msg"></div>
+</div>
+
+<script>
+let currentUser = "";
+
+function showMsg(text, type) {
+  const el = document.getElementById('msg');
+  el.textContent = text;
+  el.className = 'msg ' + type;
+}
+
+async function doLogin() {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+  currentUser = username;
+
+  const res = await fetch('/login', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      username, password,
+      sim_ip: "127.0.0.1", sim_city: "Accra", sim_lat: 5.6037, sim_lon: -0.1870,
+      device_id: "browser-manual-test"
+    })
+  });
+  const data = await res.json();
+
+  if (res.ok) {
+    document.getElementById('step-password').style.display = 'none';
+    document.getElementById('step-otp').style.display = 'block';
+    document.getElementById('otp-hint').textContent =
+      "Demo mode: your code is " + data.demo_otp + " (a real system would text/email this instead)";
+    showMsg('', '');
+  } else {
+    showMsg(data.status.replace(/_/g, ' '), 'error');
+  }
+}
+
+async function doVerify() {
+  const otp = document.getElementById('otp').value;
+  const res = await fetch('/verify-otp', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      username: currentUser, otp,
+      sim_ip: "127.0.0.1", sim_city: "Accra", sim_lat: 5.6037, sim_lon: -0.1870,
+      device_id: "browser-manual-test"
+    })
+  });
+  const data = await res.json();
+
+  if (res.ok) {
+    document.getElementById('step-otp').style.display = 'none';
+    document.getElementById('step-done').style.display = 'block';
+    showMsg('', '');
+  } else {
+    showMsg(data.status.replace(/_/g, ' '), 'error');
+  }
+}
+</script>
+
+</body>
+</html>
